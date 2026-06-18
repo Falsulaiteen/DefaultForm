@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Loan Default Case – The Lending Hub</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f0eaf8; display: flex; flex-direction: column; align-items: center; padding: 24px 16px 40px; margin: 0; }
+
+  .top-panel { background:#fff; border:2px dashed #9C6FCC; border-radius:10px; padding:14px 20px; max-width:700px; width:100%; margin-bottom:16px; font-size:12px; color:#3B1F6B; line-height:1.7; }
+  .top-panel b { color:#6B3FA0; }
+  .top-panel ol { padding-left:16px; margin:6px 0 0; }
+
+  .calc-panel { background:#fff; border:1.5px solid #D1C4E9; border-radius:10px; padding:14px 20px; max-width:700px; width:100%; margin-bottom:16px; }
+  .calc-panel h3 { font-size:12px; color:#3B1F6B; font-weight:700; margin-bottom:12px; text-transform:uppercase; letter-spacing:0.5px; }
+  .calc-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+  .calc-field { display:flex; flex-direction:column; gap:4px; }
+  .calc-field label { font-size:10px; font-weight:700; color:#6B3FA0; text-transform:uppercase; letter-spacing:0.4px; }
+  .calc-field input, .calc-field select { border:1px solid #D1C4E9; border-radius:5px; padding:6px 8px; font-size:12px; font-family:Arial,sans-serif; outline:none; color:#1A1A2E; }
+  .calc-field input:focus, .calc-field select:focus { border-color:#6B3FA0; box-shadow:0 0 0 2px rgba(107,63,160,0.1); }
+  .calc-field input[readonly] { background:#EDE7F6; color:#3B1F6B; font-weight:700; cursor:default; }
+
+  .gen-btn { margin-top:12px; background:linear-gradient(135deg,#3B1F6B,#6B3FA0); color:white; border:none; border-radius:7px; padding:9px 22px; font-size:12px; font-weight:700; cursor:pointer; font-family:Arial,sans-serif; }
+  .gen-btn:hover { opacity:0.88; }
+
+  .action-row { display:flex; gap:10px; justify-content:center; max-width:700px; width:100%; margin-bottom:16px; }
+  .copy-btn { background:linear-gradient(135deg,#3B1F6B,#6B3FA0); color:white; border:none; border-radius:7px; padding:10px 26px; font-size:12px; font-weight:700; cursor:pointer; font-family:Arial,sans-serif; }
+  .copy-btn:hover { opacity:0.88; }
+  #copy-status { text-align:center; font-size:11px; color:#16A34A; font-weight:600; margin-bottom:8px; min-height:16px; }
+
+  /* ── FORM TABLE ── */
+  #email-form { max-width:700px; width:100%; border-collapse:collapse; font-family:Arial,sans-serif; font-size:11px; }
+
+  .lbl { background:#EDE7F6; color:#ffffff; font-weight:700; font-size:10px; padding:6px 10px; border:1px solid #D1C4E9; white-space:nowrap; width:160px; vertical-align:middle; text-transform:uppercase; letter-spacing:0.3px; }
+  .lbl-text { color:#3B1F6B; }
+  .val { background:#fff; color:#1A1A2E; font-size:11px; padding:6px 10px; border:1px solid #D1C4E9; vertical-align:middle; }
+  .val-auto { background:#EDE7F6; color:#3B1F6B; font-weight:700; font-size:11px; padding:6px 10px; border:1px solid #D1C4E9; vertical-align:middle; }
+
+  .inst-th { background:#4A2880; color:#fff; font-size:10px; font-weight:700; padding:5px 8px; border:1px solid #D1C4E9; text-align:center; white-space:nowrap; }
+  .inst-td { background:#fff; color:#1A1A2E; font-size:10px; padding:5px 8px; border:1px solid #D1C4E9; text-align:center; }
+  .inst-td-alt { background:#FAFAFA; }
+  .inst-td-auto { background:#EDE7F6; color:#3B1F6B; font-weight:700; font-size:10px; padding:5px 8px; border:1px solid #D1C4E9; text-align:center; }
+
+  .sec-row td { background:#6B3FA0; color:#fff; font-weight:700; font-size:11px; padding:6px 12px; letter-spacing:0.3px; }
+  .sec-num { display:inline-block; background:rgba(255,255,255,0.2); border-radius:50%; width:16px; height:16px; text-align:center; line-height:16px; font-size:9px; margin-right:6px; }
+
+  .overdue { background:#FEE2E2; color:#DC2626; font-size:9px; font-weight:700; padding:2px 6px; border-radius:8px; display:inline-block; }
+  .paid-badge { background:#DCFCE7; color:#16A34A; font-size:9px; font-weight:700; padding:2px 6px; border-radius:8px; display:inline-block; }
+  .upcoming-badge { background:#FEF9C3; color:#854D0E; font-size:9px; font-weight:700; padding:2px 6px; border-radius:8px; display:inline-block; }
+
+  .ceo-yes { display:inline-block; border:1.5px solid #16A34A; color:#16A34A; font-size:10px; font-weight:700; padding:2px 10px; border-radius:5px; margin-right:8px; }
+  .ceo-no  { display:inline-block; border:1.5px solid #DC2626; color:#DC2626; font-size:10px; font-weight:700; padding:2px 10px; border-radius:5px; }
+</style>
+</head>
+<body>
+
+<!-- INSTRUCTIONS -->
+<div class="top-panel">
+  <b>كيفية الاستخدام:</b>
+  <ol>
+    <li>عبّي الحقول في القسم الأخضر أدناه — الحسابات تصير تلقائياً ✓</li>
+    <li>اضغط <b>"Generate Form"</b> ثم <b>"Copy Form"</b></li>
+    <li>افتح <b>Outlook → New Email → Ctrl+V</b></li>
+  </ol>
+</div>
+
+<!-- CALCULATOR PANEL -->
+<div class="calc-panel">
+  <h3>⚙ حساب بيانات القرض</h3>
+  <div class="calc-grid">
+    <div class="calc-field">
+      <label>Finance Amount (SAR)</label>
+      <input type="number" id="c_amount" placeholder="e.g. 5000" oninput="calc()">
+    </div>
+    <div class="calc-field">
+      <label>Annual Rate (%)</label>
+      <input type="number" id="c_rate" placeholder="e.g. 12" value="14" oninput="calc()">
+    </div>
+    <div class="calc-field">
+      <label>Duration (months)</label>
+      <input type="number" id="c_months" placeholder="e.g. 6" oninput="calc()">
+    </div>
+    <div class="calc-field">
+      <label>Amount Paid (SAR)</label>
+      <input type="number" id="c_paid_amt" placeholder="e.g. 2000" oninput="calc()">
+    </div>
+    <div class="calc-field">
+      <label>Installments Paid</label>
+      <input type="number" id="c_inst_paid" placeholder="e.g. 2" oninput="calc()">
+    </div>
+    <div class="calc-field">
+      <label>Start Date</label>
+      <input type="date" id="c_startdate" oninput="calc()">
+    </div>
+    <div class="calc-field">
+      <label>Monthly Installment</label>
+      <input type="text" id="c_monthly" readonly placeholder="Auto">
+    </div>
+    <div class="calc-field">
+      <label>Outstanding (SAR)</label>
+      <input type="text" id="c_outstanding" readonly placeholder="Auto">
+    </div>
+  </div>
+
+  <!-- Extra fields for the form header -->
+  <div class="calc-grid" style="margin-top:10px;">
+    <div class="calc-field">
+      <label>Reference Number</label>
+      <input type="text" id="c_ref" placeholder="e.g. 216">
+    </div>
+    <div class="calc-field">
+      <label>Date</label>
+      <input type="date" id="c_date">
+    </div>
+    <div class="calc-field">
+      <label>Loan Display ID</label>
+      <input type="text" id="c_loanid" placeholder="L-XXXX">
+    </div>
+    <div class="calc-field">
+      <label>Applicant Name</label>
+      <input type="text" id="c_name" placeholder="Full name">
+    </div>
+    <div class="calc-field">
+      <label>National ID</label>
+      <input type="text" id="c_nid" placeholder="ID number">
+    </div>
+    <div class="calc-field">
+      <label>Mobile</label>
+      <input type="text" id="c_mobile" placeholder="+966 5X XXX XXXX">
+    </div>
+    <div class="calc-field">
+      <label>Applicant Responded?</label>
+      <select id="c_responded"><option value="">–</option><option>Yes</option><option>No</option></select>
+    </div>
+    <div class="calc-field">
+      <label>Last Contact Date</label>
+      <input type="date" id="c_contact">
+    </div>
+    <div class="calc-field" style="grid-column:span 2;">
+      <label>Remarks</label>
+      <input type="text" id="c_remarks" placeholder="e.g. Promissory note excused">
+    </div>
+    <div class="calc-field">
+      <label>Is CEO Recovery?</label>
+      <select id="c_ceo"><option value="">–</option><option>Yes</option><option>No</option></select>
+    </div>
+    <div class="calc-field">
+      <label>CEO Decision Date</label>
+      <input type="date" id="c_ceodecdate">
+    </div>
+    <div class="calc-field" style="grid-column:span 2;">
+      <label>CEO Notes</label>
+      <input type="text" id="c_ceonotes" placeholder="CEO justification...">
+    </div>
+    <div class="calc-field">
+      <label>CEO Name</label>
+      <input type="text" id="c_ceoname" placeholder="Full name">
+    </div>
+    <div class="calc-field">
+      <label>Date Signed</label>
+      <input type="date" id="c_ceosigned">
+    </div>
+  </div>
+
+  <button class="gen-btn" onclick="generateForm()">▶ Generate Form</button>
+</div>
+
+<div class="action-row">
+  <button class="copy-btn" onclick="copyForm()">📋 Copy Form to Clipboard</button>
+</div>
+<div id="copy-status"></div>
+
+<!-- ════ EMAIL FORM ════ -->
+<table id="email-form" cellspacing="0" cellpadding="0" border="0" width="700"
+  style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:11px;width:700px;">
+
+  <!-- HEADER -->
+  <tr>
+    <td colspan="4" style="background:#3B1F6B;padding:12px 16px;">
+      <span style="display:inline-block;background:rgba(255,255,255,0.15);border-radius:7px;padding:5px 9px;font-size:12px;font-weight:700;color:#fff;margin-right:8px;">&#9632; The Lending Hub</span>
+      <span style="color:rgba(255,255,255,0.75);font-size:10px;">ذا ليـنـديـنق هـب</span>
+      <span style="float:right;background:rgba(255,255,255,0.15);color:#fff;font-size:9px;padding:3px 9px;border-radius:20px;margin-top:3px;">Internal Use — Restricted</span>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="4" style="background:#6B3FA0;color:#fff;font-size:13px;font-weight:700;padding:8px 16px;letter-spacing:0.3px;">
+      Loan Default Case &ndash; Submission Form
+    </td>
+  </tr>
+
+  <!-- SECTION 1 -->
+  <tr class="sec-row"><td colspan="4"><span class="sec-num">1</span>Case Information</td></tr>
+  <tr>
+    <td class="lbl"><span class="lbl-text">Reference Number</span></td>
+    <td class="val-auto" id="f_ref">&nbsp;</td>
+    <td class="lbl"><span class="lbl-text">Date</span></td>
+    <td class="val-auto" id="f_date">&nbsp;</td>
+  </tr>
+  <tr>
+    <td class="lbl"><span class="lbl-text">Loan Display ID</span></td>
+    <td class="val-auto" colspan="3" id="f_loanid">&nbsp;</td>
+  </tr>
+  <tr>
+    <td class="lbl"><span class="lbl-text">Applicant Name</span></td>
+    <td class="val-auto" id="f_name">&nbsp;</td>
+    <td class="lbl"><span class="lbl-text">National ID</span></td>
+    <td class="val-auto" id="f_nid">&nbsp;</td>
+  </tr>
+  <tr>
+    <td class="lbl"><span class="lbl-text">Mobile Number</span></td>
+    <td class="val-auto" id="f_mobile">&nbsp;</td>
+    <td class="lbl"><span class="lbl-text">Finance Amount (SAR)</span></td>
+    <td class="val-auto" id="f_amount">&nbsp;</td>
+  </tr>
+  <tr>
+    <td class="lbl"><span class="lbl-text">Finance Duration</span></td>
+    <td class="val-auto" id="f_duration">&nbsp;</td>
+    <td class="lbl"><span class="lbl-text">Total Installments</span></td>
+    <td class="val-auto" id="f_total_inst">&nbsp;</td>
+  </tr>
+  <tr>
+    <td class="lbl"><span class="lbl-text">Installments Paid</span></td>
+    <td class="val-auto" id="f_inst_paid">&nbsp;</td>
+    <td class="lbl"><span class="lbl-text">Installments Unpaid</span></td>
+    <td class="val-auto" id="f_inst_unpaid">&nbsp;</td>
+  </tr>
+  <tr>
+    <td class="lbl"><span class="lbl-text">Outstanding Amount (SAR)</span></td>
+    <td class="val-auto" id="f_outstanding" colspan="3">&nbsp;</td>
+  </tr>
+
+  <!-- SECTION 2 -->
+  <tr class="sec-row"><td colspan="4"><span class="sec-num">2</span>Installment Breakdown</td></tr>
+  <tr>
+    <td colspan="4" style="padding:0;border:1px solid #D1C4E9;">
+      <table width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;font-family:Arial,sans-serif;" id="inst-inner">
+        <tr>
+          <td class="inst-th" width="6%">#</td>
+          <td class="inst-th" width="18%">Amount (SAR)</td>
+          <td class="inst-th" width="20%">Due Date</td>
+          <td class="inst-th" width="14%">Status</td>
+          <td class="inst-th" width="20%">Paid Date</td>
+          <td class="inst-th" width="22%">Notes</td>
+        </tr>
+        <tr id="ir1"><td class="inst-td" style="font-weight:700;color:#6B3FA0;">1</td><td class="inst-td-auto" id="ia1">&nbsp;</td><td class="inst-td-auto" id="id1">&nbsp;</td><td class="inst-td" id="is1"><span class="overdue">Overdue</span></td><td class="inst-td" id="ip1">&nbsp;</td><td class="inst-td">&nbsp;</td></tr>
+        <tr id="ir2"><td class="inst-td inst-td-alt" style="font-weight:700;color:#6B3FA0;">2</td><td class="inst-td-auto inst-td-alt" id="ia2">&nbsp;</td><td class="inst-td-auto inst-td-alt" id="id2">&nbsp;</td><td class="inst-td inst-td-alt" id="is2"><span class="overdue">Overdue</span></td><td class="inst-td inst-td-alt" id="ip2">&nbsp;</td><td class="inst-td inst-td-alt">&nbsp;</td></tr>
+        <tr id="ir3"><td class="inst-td" style="font-weight:700;color:#6B3FA0;">3</td><td class="inst-td-auto" id="ia3">&nbsp;</td><td class="inst-td-auto" id="id3">&nbsp;</td><td class="inst-td" id="is3"><span class="overdue">Overdue</span></td><td class="inst-td" id="ip3">&nbsp;</td><td class="inst-td">&nbsp;</td></tr>
+        <tr id="ir4"><td class="inst-td inst-td-alt" style="font-weight:700;color:#6B3FA0;">4</td><td class="inst-td-auto inst-td-alt" id="ia4">&nbsp;</td><td class="inst-td-auto inst-td-alt" id="id4">&nbsp;</td><td class="inst-td inst-td-alt" id="is4"><span class="overdue">Overdue</span></td><td class="inst-td inst-td-alt" id="ip4">&nbsp;</td><td class="inst-td inst-td-alt">&nbsp;</td></tr>
+        <tr id="ir5"><td class="inst-td" style="font-weight:700;color:#6B3FA0;">5</td><td class="inst-td-auto" id="ia5">&nbsp;</td><td class="inst-td-auto" id="id5">&nbsp;</td><td class="inst-td" id="is5"><span class="overdue">Overdue</span></td><td class="inst-td" id="ip5">&nbsp;</td><td class="inst-td">&nbsp;</td></tr>
+        <tr id="ir6"><td class="inst-td inst-td-alt" style="font-weight:700;color:#6B3FA0;">6</td><td class="inst-td-auto inst-td-alt" id="ia6">&nbsp;</td><td class="inst-td-auto inst-td-alt" id="id6">&nbsp;</td><td class="inst-td inst-td-alt" id="is6"><span class="overdue">Overdue</span></td><td class="inst-td inst-td-alt" id="ip6">&nbsp;</td><td class="inst-td inst-td-alt">&nbsp;</td></tr>
+        <tr id="ir7" style="display:none"><td class="inst-td" style="font-weight:700;color:#6B3FA0;">7</td><td class="inst-td-auto" id="ia7">&nbsp;</td><td class="inst-td-auto" id="id7">&nbsp;</td><td class="inst-td" id="is7"><span class="overdue">Overdue</span></td><td class="inst-td" id="ip7">&nbsp;</td><td class="inst-td">&nbsp;</td></tr>
+        <tr id="ir8" style="display:none"><td class="inst-td inst-td-alt" style="font-weight:700;color:#6B3FA0;">8</td><td class="inst-td-auto inst-td-alt" id="ia8">&nbsp;</td><td class="inst-td-auto inst-td-alt" id="id8">&nbsp;</td><td class="inst-td inst-td-alt" id="is8"><span class="overdue">Overdue</span></td><td class="inst-td inst-td-alt" id="ip8">&nbsp;</td><td class="inst-td inst-td-alt">&nbsp;</td></tr>
+        <tr id="ir9" style="display:none"><td class="inst-td" style="font-weight:700;color:#6B3FA0;">9</td><td class="inst-td-auto" id="ia9">&nbsp;</td><td class="inst-td-auto" id="id9">&nbsp;</td><td class="inst-td" id="is9"><span class="overdue">Overdue</span></td><td class="inst-td" id="ip9">&nbsp;</td><td class="inst-td">&nbsp;</td></tr>
+        <tr id="ir10" style="display:none"><td class="inst-td inst-td-alt" style="font-weight:700;color:#6B3FA0;">10</td><td class="inst-td-auto inst-td-alt" id="ia10">&nbsp;</td><td class="inst-td-auto inst-td-alt" id="id10">&nbsp;</td><td class="inst-td inst-td-alt" id="is10"><span class="overdue">Overdue</span></td><td class="inst-td inst-td-alt" id="ip10">&nbsp;</td><td class="inst-td inst-td-alt">&nbsp;</td></tr>
+        <tr id="ir11" style="display:none"><td class="inst-td" style="font-weight:700;color:#6B3FA0;">11</td><td class="inst-td-auto" id="ia11">&nbsp;</td><td class="inst-td-auto" id="id11">&nbsp;</td><td class="inst-td" id="is11"><span class="overdue">Overdue</span></td><td class="inst-td" id="ip11">&nbsp;</td><td class="inst-td">&nbsp;</td></tr>
+        <tr id="ir12" style="display:none"><td class="inst-td inst-td-alt" style="font-weight:700;color:#6B3FA0;">12</td><td class="inst-td-auto inst-td-alt" id="ia12">&nbsp;</td><td class="inst-td-auto inst-td-alt" id="id12">&nbsp;</td><td class="inst-td inst-td-alt" id="is12"><span class="overdue">Overdue</span></td><td class="inst-td inst-td-alt" id="ip12">&nbsp;</td><td class="inst-td inst-td-alt">&nbsp;</td></tr>
+      </table>
+    </td>
+  </tr>
+
+  <!-- SECTION 3 -->
+  <tr class="sec-row"><td colspan="4"><span class="sec-num">3</span>Finance Applicant Communication</td></tr>
+  <tr>
+    <td class="lbl"><span class="lbl-text">Applicant Responded?</span></td>
+    <td class="val-auto" id="f_responded">&nbsp;</td>
+    <td class="lbl"><span class="lbl-text">Last Contact Date</span></td>
+    <td class="val-auto" id="f_contact">&nbsp;</td>
+  </tr>
+  <tr>
+    <td class="lbl"><span class="lbl-text">Remarks</span></td>
+    <td class="val-auto" colspan="3" id="f_remarks">&nbsp;</td>
+  </tr>
+
+  <!-- SECTION 4 -->
+  <tr class="sec-row"><td colspan="4"><span class="sec-num">4</span>CEO Recovery Decision</td></tr>
+  <tr>
+    <td class="lbl"><span class="lbl-text">Is CEO Recovery?</span></td>
+    <td class="val-auto" id="f_ceo">&nbsp;</td>
+    <td class="lbl"><span class="lbl-text">Decision Date</span></td>
+    <td class="val-auto" id="f_ceodecdate">&nbsp;</td>
+  </tr>
+  <tr>
+    <td class="lbl"><span class="lbl-text">CEO Notes</span></td>
+    <td class="val-auto" colspan="3" id="f_ceonotes">&nbsp;<br>&nbsp;</td>
+  </tr>
+  <tr>
+    <td class="lbl"><span class="lbl-text">CEO Name</span></td>
+    <td class="val-auto" id="f_ceoname">&nbsp;</td>
+    <td class="lbl"><span class="lbl-text">Date Signed</span></td>
+    <td class="val-auto" id="f_ceosigned">&nbsp;</td>
+  </tr>
+
+  <!-- FOOTER -->
+  <tr>
+    <td colspan="4" style="background:#3B1F6B;color:rgba(255,255,255,0.65);font-size:9px;padding:8px 14px;text-align:center;">
+      4206 King Salman Road, (6959) Al Qairawan, 13532 Riyadh, SA &nbsp;|&nbsp; info@thelendinghub.sa &nbsp;|&nbsp; CR › 1010908819
+    </td>
+  </tr>
+</table>
+
+<script>
+const today = new Date();
+
+function fmtDate(d) {
+  if (!d) return '';
+  const dd = String(d.getDate()).padStart(2,'0');
+  const mm = String(d.getMonth()+1).padStart(2,'0');
+  return dd+'/'+mm+'/'+d.getFullYear();
+}
+
+function fmtNum(n) {
+  return n.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+function calc() {
+  const amount = parseFloat(document.getElementById('c_amount').value) || 0;
+  const rate   = parseFloat(document.getElementById('c_rate').value) || 0;
+  const months = parseInt(document.getElementById('c_months').value) || 0;
+  const paidAmt= parseFloat(document.getElementById('c_paid_amt').value) || 0;
+
+  if (amount > 0 && months > 0) {
+    const mr = (rate / 100) / 12;
+    let monthly;
+    if (mr === 0) {
+      monthly = amount / months;
+    } else {
+      monthly = amount * (mr * Math.pow(1+mr, months)) / (Math.pow(1+mr, months) - 1);
+    }
+    document.getElementById('c_monthly').value = fmtNum(monthly) + ' SAR';
+    const outstanding = Math.max(0, amount - paidAmt);
+    document.getElementById('c_outstanding').value = fmtNum(outstanding) + ' SAR';
+  } else {
+    document.getElementById('c_monthly').value = '';
+    document.getElementById('c_outstanding').value = '';
+  }
+}
+
+function generateForm() {
+  const amount    = parseFloat(document.getElementById('c_amount').value) || 0;
+  const rate      = parseFloat(document.getElementById('c_rate').value) || 0;
+  const months    = parseInt(document.getElementById('c_months').value) || 0;
+  const paidAmt   = parseFloat(document.getElementById('c_paid_amt').value) || 0;
+  const instPaid  = parseInt(document.getElementById('c_inst_paid').value) || 0;
+  const startStr  = document.getElementById('c_startdate').value;
+
+  const mr = rate > 0 ? (rate / 100) / 12 : 0;
+  let monthly = 0;
+  if (amount > 0 && months > 0) {
+    monthly = mr === 0 ? amount / months : amount * (mr * Math.pow(1+mr,months)) / (Math.pow(1+mr,months)-1);
+  }
+  const outstanding = Math.max(0, amount - paidAmt);
+  const instUnpaid  = Math.max(0, months - instPaid);
+
+  // Header fields
+  function setF(id, val) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val || '\u00A0';
+  }
+
+  setF('f_ref',       document.getElementById('c_ref').value);
+  setF('f_date',      document.getElementById('c_date').value ? fmtDate(new Date(document.getElementById('c_date').value)) : fmtDate(today));
+  setF('f_loanid',    document.getElementById('c_loanid').value);
+  setF('f_name',      document.getElementById('c_name').value);
+  setF('f_nid',       document.getElementById('c_nid').value);
+  setF('f_mobile',    document.getElementById('c_mobile').value);
+  setF('f_amount',    amount ? fmtNum(amount) + ' SAR' : '\u00A0');
+  setF('f_duration',  months ? months + ' months' : '\u00A0');
+  setF('f_total_inst',months || '\u00A0');
+  setF('f_inst_paid', instPaid || '\u00A0');
+  setF('f_inst_unpaid',instUnpaid || '\u00A0');
+  setF('f_outstanding', outstanding ? fmtNum(outstanding) + ' SAR' : '\u00A0');
+  setF('f_responded', document.getElementById('c_responded').value);
+  setF('f_contact',   document.getElementById('c_contact').value ? fmtDate(new Date(document.getElementById('c_contact').value)) : '\u00A0');
+  setF('f_remarks',   document.getElementById('c_remarks').value);
+
+  // CEO
+  const ceoVal = document.getElementById('c_ceo').value;
+  const ceoEl  = document.getElementById('f_ceo');
+  if (ceoVal === 'Yes') {
+    ceoEl.innerHTML = '<span class="ceo-yes">&#10003; Yes</span>';
+  } else if (ceoVal === 'No') {
+    ceoEl.innerHTML = '<span class="ceo-no">&#10007; No</span>';
+  } else {
+    ceoEl.textContent = '\u00A0';
+  }
+  setF('f_ceodecdate', document.getElementById('c_ceodecdate').value ? fmtDate(new Date(document.getElementById('c_ceodecdate').value)) : '\u00A0');
+  setF('f_ceonotes',   document.getElementById('c_ceonotes').value);
+  setF('f_ceoname',    document.getElementById('c_ceoname').value);
+  setF('f_ceosigned',  document.getElementById('c_ceosigned').value ? fmtDate(new Date(document.getElementById('c_ceosigned').value)) : '\u00A0');
+
+  // Installment rows
+  let startDate = startStr ? new Date(startStr) : null;
+
+  for (let i = 1; i <= 12; i++) {
+    const row = document.getElementById('ir'+i);
+    row.style.display = i <= months ? '' : 'none';
+  }
+
+  for (let i = 1; i <= months; i++) {
+    let dueDate = '';
+    if (startDate) {
+      const d = new Date(startDate);
+      d.setMonth(d.getMonth() + i);
+      dueDate = fmtDate(d);
+    }
+
+    const isPaid    = i <= instPaid;
+    const isOverdue = !isPaid;
+
+    document.getElementById('ia'+i).textContent = monthly ? fmtNum(monthly) + ' SAR' : '\u00A0';
+    document.getElementById('id'+i).textContent = dueDate || '\u00A0';
+
+    const statusEl = document.getElementById('is'+i);
+    if (isPaid) {
+      statusEl.innerHTML = '<span class="paid-badge">Paid</span>';
+    } else {
+      statusEl.innerHTML = '<span class="overdue">Overdue</span>';
+    }
+
+    document.getElementById('ip'+i).textContent = '\u00A0';
+  }
+}
+
+function copyForm() {
+  const table = document.getElementById('email-form');
+  const range = document.createRange();
+  range.selectNode(table);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+  try {
+    document.execCommand('copy');
+    sel.removeAllRanges();
+    const s = document.getElementById('copy-status');
+    s.textContent = '✓ Copied! Open Outlook → New Email → Ctrl+V';
+    setTimeout(() => s.textContent = '', 4000);
+  } catch(e) {
+    document.getElementById('copy-status').textContent = 'Select the table manually then Ctrl+C';
+  }
+}
+
+// init date
+document.getElementById('c_date').value = today.toISOString().split('T')[0];
+</script>
+</body>
+</html>
